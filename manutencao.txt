@@ -1,0 +1,349 @@
+@echo off
+title SMST - v3.0
+color 0b
+
+rem =========================================================================
+rem Verificacao de Privilegios de Administrador
+rem Este bloco verifica se o script esta sendo executado como administrador.
+rem Se nao, ele exibe um aviso e encerra, pois muitos comandos exigem isso.
+rem =========================================================================
+NET SESSION >NUL 2>&1
+if NOT %ERRORLEVEL% EQU 0 (
+    cls
+    echo ATENCAO: Este script deve ser executado como Administrador.
+    echo Por favor, clique com o botao direito no arquivo .bat e selecione
+    echo "Executar como administrador".
+    echo.
+    pause
+    exit
+)
+
+
+:MENU
+cls
+echo ==========================================================
+echo.
+echo ^> S C R I P T  D E  M A N U T E N C A O  P A R A  W I N D O W S
+echo.
+echo ==========================================================
+echo.
+echo Ferramentas de Verificacao e Reparo do Sistema
+echo ----------------------------------------------------------
+echo 1.  Verificar Arquivos do Sistema (SFC /scannow)
+echo 2.  Verificar Imagem do Sistema (DISM)
+echo 3.  Reparar Componentes do Windows Update
+echo 4.  Verificar Saude do Disco (Chkdsk)
+echo.
+echo Ferramentas de Hardware e Diagnostico
+echo ----------------------------------------------------------
+echo 5.  Verificar Saude do Disco (SMART)
+echo 6.  Visualizar Informacoes de Memoria (RAM)
+echo.
+echo Ferramentas de Limpeza e Otimizacao
+echo ----------------------------------------------------------
+echo 7.  Limpar Cache de DNS
+echo 8.  Limpar Arquivos Temporarios (Temp, Prefetch)
+echo 9.  Limpeza de Disco do Windows (Cleanmgr)
+echo 10. Desfragmentar Disco (Somente para HDDs)
+echo.
+echo Ferramentas de Rede
+echo ----------------------------------------------------------
+echo 11. Testar Conectividade de Rede (Ping Google)
+echo 12. Visualizar Conexoes de Rede Ativas (Netstat)
+echo 13. Testar Rastreamento de Rota (Tracert)
+echo.
+echo Ferramentas de Gerenciamento e Seguranca
+echo ----------------------------------------------------------
+echo 14. Gerenciar Programas de Inicializacao
+echo 15. Gerenciar Servicos do Windows
+echo 16. Visualizar Logs de Eventos
+echo 17. Restaurar Sistema (Restauration Point)
+echo 18. Verificacao Rapida com Windows Defender
+echo.
+echo ==========================================================
+echo.
+echo 19. Sair do Script
+echo.
+echo ==========================================================
+echo.
+set /p "opcao=Escolha uma opcao [1-19]: "
+
+rem =========================================================================
+rem Bloco de Condicionais (GOTO)
+rem Redireciona para o rotulo correspondente a opcao escolhida.
+rem =========================================================================
+if "%opcao%"=="1" goto SFC
+if "%opcao%"=="2" goto DISM
+if "%opcao%"=="3" goto UPDATE_FIX
+if "%opcao%"=="4" goto CHKDSK
+if "%opcao%"=="5" goto SMART
+if "%opcao%"=="6" goto RAM_INFO
+if "%opcao%"=="7" goto DNS
+if "%opcao%"=="8" goto CLEAN_TEMP
+if "%opcao%"=="9" goto CLEANMGR
+if "%opcao%"=="10" goto DEFRAG
+if "%opcao%"=="11" goto PING
+if "%opcao%"=="12" goto NETSTAT
+if "%opcao%"=="13" goto TRACERT
+if "%opcao%"=="14" goto STARTUP
+if "%opcao%"=="15" goto SERVICES
+if "%opcao%"=="16" goto EVENT_LOGS
+if "%opcao%"=="17" goto RESTORE
+if "%opcao%"=="18" goto WIN_DEFENDER
+if "%opcao%"=="19" goto EXIT_PROMPT
+
+echo.
+echo Opcao invalida. Pressione qualquer tecla para voltar ao menu.
+pause > nul
+goto MENU
+
+rem =========================================================================
+rem Rotulos dos Comandos
+rem Cada rotulo executa uma ou mais tarefas.
+rem =========================================================================
+:SFC
+cls
+echo ==========================================================
+echo.
+echo Iniciando a verificacao da integridade dos arquivos do sistema (SFC)...
+echo.
+sfc /scannow
+echo.
+echo Verificacao SFC concluida. Pressione qualquer tecla para voltar.
+pause > nul
+goto MENU
+
+:DISM
+cls
+echo ==========================================================
+echo.
+echo Iniciando a verificacao e reparo da imagem do sistema (DISM)...
+echo.
+dism /online /cleanup-image /restorehealth
+echo.
+echo Verificacao DISM concluida. Pressione qualquer tecla para voltar.
+pause > nul
+goto MENU
+
+:UPDATE_FIX
+cls
+echo ==========================================================
+echo.
+echo Tentando reparar componentes do Windows Update...
+echo.
+net stop wuauserv
+net stop bits
+net stop cryptsvc
+ren C:\Windows\SoftwareDistribution SoftwareDistribution.old
+ren C:\Windows\System32\catroot2 catroot2.old
+net start wuauserv
+net start bits
+net start cryptsvc
+echo.
+echo Reparo do Windows Update concluido. Pressione qualquer tecla para voltar.
+pause > nul
+goto MENU
+
+:CHKDSK
+cls
+echo ==========================================================
+echo.
+echo Iniciando a verificacao de saude do disco (Chkdsk)...
+echo.
+echo Este comando pode levar tempo e pode pedir para reiniciar.
+echo.
+chkdsk /f /r
+echo.
+echo Verificacao de disco concluida. Pressione qualquer tecla para voltar.
+pause > nul
+goto MENU
+
+:SMART
+cls
+echo ==========================================================
+echo.
+echo Verificando a saude do disco (SMART)...
+echo.
+wmic diskdrive get status
+echo.
+echo Verificacao SMART concluida. Pressione qualquer tecla para voltar.
+pause > nul
+goto MENU
+
+:RAM_INFO
+cls
+echo ==========================================================
+echo.
+echo Visualizando informacoes da memoria RAM...
+echo.
+wmic MEMORYCHIP get BankLabel, DeviceLocator, Capacity, Speed
+echo.
+echo Informacoes de RAM concluidas. Pressione qualquer tecla para voltar.
+pause > nul
+goto MENU
+
+:DNS
+cls
+echo ==========================================================
+echo.
+echo Limpando o cache de DNS...
+echo.
+ipconfig /flushdns
+echo.
+echo Cache de DNS limpo. Pressione qualquer tecla para voltar.
+pause > nul
+goto MENU
+
+:CLEAN_TEMP
+cls
+echo ==========================================================
+echo.
+echo Limpando arquivos temporarios...
+echo.
+echo Limpando pasta de arquivos temporarios do usuario...
+del /q /f /s "%TEMP%\*"
+echo Limpando pasta de prefetch...
+del /q /f /s "%SYSTEMROOT%\Prefetch\*"
+echo.
+echo Limpeza concluida. Pressione qualquer tecla para voltar.
+pause > nul
+goto MENU
+
+:CLEANMGR
+cls
+echo ==========================================================
+echo.
+echo Iniciando a Limpeza de Disco do Windows...
+echo.
+cleanmgr
+echo.
+echo Limpeza de disco concluida. Pressione qualquer tecla para voltar.
+pause > nul
+goto MENU
+
+:DEFRAG
+cls
+echo ==========================================================
+echo.
+echo Desfragmentando o disco principal (C:)...
+echo.
+echo Este comando e recomendado apenas para HDDs.
+echo Para SSDs, use a opcao "Otimizar".
+echo.
+defrag C: /v
+echo.
+echo Desfragmentacao concluida. Pressione qualquer tecla para voltar.
+pause > nul
+goto MENU
+
+:PING
+cls
+echo ==========================================================
+echo.
+echo Testando a conectividade de rede (Ping para 8.8.8.8)...
+echo.
+ping 8.8.8.8
+echo.
+echo Teste concluido. Pressione qualquer tecla para voltar.
+pause > nul
+goto MENU
+
+:NETSTAT
+cls
+echo ==========================================================
+echo.
+echo Visualizando todas as conexoes de rede ativas (Netstat)...
+echo.
+netstat -an
+echo.
+echo Pressione qualquer tecla para voltar.
+pause > nul
+goto MENU
+
+:TRACERT
+cls
+echo ==========================================================
+echo.
+echo Rastreando a rota para o Google (Tracert)...
+echo.
+tracert google.com
+echo.
+echo Rastreamento concluido. Pressione qualquer tecla para voltar.
+pause > nul
+goto MENU
+
+:STARTUP
+cls
+echo ==========================================================
+echo.
+echo Abrindo a ferramenta de gerenciamento de programas de inicializacao...
+echo.
+start msconfig
+echo.
+echo Pressione qualquer tecla para voltar.
+pause > nul
+goto MENU
+
+:SERVICES
+cls
+echo ==========================================================
+echo.
+echo Abrindo a janela de Servicos do Windows...
+echo.
+start services.msc
+echo.
+echo Pressione qualquer tecla para voltar.
+pause > nul
+goto MENU
+
+:EVENT_LOGS
+cls
+echo ==========================================================
+echo.
+echo Abrindo o Visualizador de Eventos...
+echo.
+start eventvwr.msc
+echo.
+echo Pressione qualquer tecla para voltar.
+pause > nul
+goto MENU
+
+:RESTORE
+cls
+echo ==========================================================
+echo.
+echo Abrindo a ferramenta de Restauracao do Sistema...
+echo.
+echo A ferramenta Rstrui sera aberta. Siga as instrucoes na tela.
+rstrui
+echo.
+echo Pressione qualquer tecla para voltar.
+pause > nul
+goto MENU
+
+:WIN_DEFENDER
+cls
+echo ==========================================================
+echo.
+echo Iniciando uma verificacao rapida com o Windows Defender...
+echo.
+"%ProgramFiles%\Windows Defender\MpCmdRun.exe" -Scan -ScanType 1
+echo.
+echo Verificacao concluida. Pressione qualquer tecla para voltar.
+pause > nul
+goto MENU
+
+:EXIT_PROMPT
+cls
+echo ==========================================================
+echo.
+echo Voce tem certeza que deseja sair? [S/N]
+echo.
+set /p "confirm= "
+if /i "%confirm%"=="s" goto EXIT
+goto MENU
+
+:EXIT
+cls
+echo Encerrando o script...
+exit
